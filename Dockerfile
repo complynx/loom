@@ -6,7 +6,7 @@ RUN go mod download && go mod verify
 COPY . .
 RUN go build -trimpath -buildvcs=false -ldflags='-s -w' -o /out/loom ./cmd/loom
 RUN mkdir -p /out/run/clx-sandbox /out/data/artifacts && chmod 0770 /out/run/clx-sandbox /out/data/artifacts
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS file-runtime-base
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS file-runtime-base
 ENV XDG_CACHE_HOME=/tmp/loom-font-cache
 COPY examples/file-worker.packages /licenses/runtime/packages.requested
 RUN tr -d '\r' </licenses/runtime/packages.requested >/tmp/packages.requested \
@@ -40,7 +40,7 @@ RUN mkdir -p /tests/internal/fileproc /tests/internal/app /tests/integration
 CMD ["sh", "-ec", ": \"${CLX_TEST_DATABASE_DSN:?Set a disposable PostgreSQL DSN}\"; for cli in ffmpeg ffprobe pdfinfo pdftoppm pdftotext loom-animation; do command -v \"$cli\"; done; for package in internal/fileproc internal/app integration; do (cd /tests/$package && /tests/$(basename $package).test -test.v -test.parallel=4 -test.timeout=10m); done"]
 
 # Verified sources gate worker builds; the export target exposes the same bundle.
-FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS file-worker-source-build
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS file-worker-source-build
 COPY --from=file-runtime-base /licenses/runtime/ /licenses/runtime/
 COPY examples/file-worker-sources.sh /usr/local/bin/file-worker-sources
 RUN --mount=type=cache,target=/var/cache/loom-sources --mount=type=cache,target=/tmp/aports apk add --no-cache abuild git curl jq \
